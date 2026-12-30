@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Task Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <p class="tag">CLOUD COMPUTING · DA1</p>
+        <h1>Cloud Task Tracker</h1>
+        <p class="subtitle">A simple web application deployed using a CI/CD pipeline.</p>
+
+        <form action="{{ url_for('add_task') }}" method="POST" class="add-form">
+            <input type="text" name="title" placeholder="Enter a task..." maxlength="100" required>
+            <button type="submit">Add task</button>
+        </form>
+
+        <section class="task-list">
+            <h2>My tasks</h2>
+            {% if tasks %}
+                {% for task in tasks %}
+                <div class="task">
+                    <span class="{% if task.completed %}completed{% endif %}">{{ task.title }}</span>
+                    <div class="actions">
+                        <form action="{{ url_for('complete_task', task_id=task.id) }}" method="POST">
+                            <button class="small" type="submit">
+                                {% if task.completed %}Undo{% else %}Complete{% endif %}
+                            </button>
+                        </form>
+                        <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST">
+                            <button class="small delete" type="submit">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">No tasks added yet. Add your first task above.</p>
+            {% endif %}
+        </section>
+
+        <p class="footer">Health check: <a href="/health">/health</a></p>
+    </main>
+</body>
+</html>
