@@ -43,7 +43,7 @@ def delete_task(task_id):
 
 @app.route("/health")
 def health():
-    return {"status": "ok"}, 200
+    return {"status": "Cloud Task Tracker is running"}, 200
 
 
 if __name__ == "__main__":
