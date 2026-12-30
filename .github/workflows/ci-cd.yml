@@ -1,16 +1,18 @@
+
 name: Test and Deploy
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Get source code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
@@ -18,25 +20,36 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check project files
+        run: |
+          pwd
+          ls -la
+          test -f app.py
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m pip install -r requirements.txt
 
       - name: Run automated tests
-        run: python -m pytest -q
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python -m pytest -v tests/test_app.py
 
   deploy:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+
     steps:
       - name: Trigger Render deployment
         env:
           RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           if [ -z "$RENDER_DEPLOY_HOOK" ]; then
-            echo "RENDER_DEPLOY_HOOK secret is not configured."
+            echo "Render deploy hook is missing"
             exit 1
           fi
-          curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK"
+          curl --fail --silent --show-error \
+            -X POST "$RENDER_DEPLOY_HOOK"
